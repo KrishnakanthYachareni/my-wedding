@@ -222,11 +222,11 @@
     var navIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
-        var id = e.target.id === "rituals" || e.target.id === "invite" ? (e.target.id === "rituals" ? "events" : "home") : e.target.id;
+        var id = e.target.id === "rituals" ? "events" : (e.target.id === "invite" || e.target.id === "card") ? "home" : e.target.id;
         Object.keys(navLinks).forEach(function (k) { navLinks[k].classList.toggle("is-active", k === id); });
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
-    ["home", "invite", "events", "rituals", "film", "live", "share"].forEach(function (id) {
+    ["home", "invite", "card", "events", "rituals", "film", "live", "share"].forEach(function (id) {
       var el = document.getElementById(id); if (el) navIO.observe(el);
     });
   } else {
@@ -234,13 +234,13 @@
   }
 
   /* ==========================================================
-     Rituals carousel dots
+     Carousel dots (rituals, wedding card)
      ========================================================== */
-  var track = $("#ritualsTrack");
-  if (track) {
-    var cards = $$(".ritual", track);
+  function carouselDots(track, itemSel, extraClass) {
+    if (!track) return;
+    var cards = $$(itemSel, track);
     var dots = document.createElement("div");
-    dots.className = "rituals-dots";
+    dots.className = "rituals-dots" + (extraClass ? " " + extraClass : "");
     cards.forEach(function () { dots.appendChild(document.createElement("i")); });
     track.parentNode.insertBefore(dots, track.nextSibling);
     var dotEls = $$("i", dots);
@@ -255,6 +255,8 @@
     track.addEventListener("scroll", function () { requestAnimationFrame(updateDots); }, { passive: true });
     updateDots();
   }
+  carouselDots($("#ritualsTrack"), ".ritual");
+  carouselDots($("#cardTrack"), ".card-page", "rituals-dots--paper");
 
   /* ==========================================================
      YouTube (lightweight: thumbnail first, player on tap)
