@@ -9,7 +9,7 @@ window.WEDDING = {
 
   // Live stream link (YouTube Live, Instagram Live, etc.). Leave "" until you have it —
   // the site shows "Link will be shared here" until then.
-  liveStreamUrl: "",
+  liveStreamUrl: "https://www.youtube.com/live/l2ghtRYmdbQ",
 
   // Optional background music (e.g. "assets/music.mp3"). Leave "" for no music.
   musicUrl: "",
