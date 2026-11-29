@@ -266,21 +266,25 @@
     var m = String(v).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
     return m ? m[1] : (/^[\w-]{11}$/.test(v) ? v : "");
   }
+  // Show the thumbnail now; swap in the YouTube player when it's tapped.
+  function youtubePlayer(box, playBtn, thumb, id, title) {
+    thumb.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+    playBtn.addEventListener("click", function () {
+      if (audio && !audio.paused) { audio.pause(); musicBtn.classList.remove("is-playing"); }
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1&modestbranding=1";
+      f.title = title;
+      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      f.allowFullscreen = true;
+      box.innerHTML = "";
+      box.appendChild(f);
+    });
+  }
   var vid = youtubeId(W.youtube);
   var videoBox = $("#video");
   if (vid) {
-    $("#videoThumb").src = "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg";
     $("#videoYoutube").href = "https://www.youtube.com/watch?v=" + vid;
-    $("#videoPlay").addEventListener("click", function () {
-      if (audio && !audio.paused) { audio.pause(); musicBtn.classList.remove("is-playing"); }
-      var f = document.createElement("iframe");
-      f.src = "https://www.youtube-nocookie.com/embed/" + vid + "?autoplay=1&rel=0&playsinline=1&modestbranding=1";
-      f.title = "Pre-wedding film";
-      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      f.allowFullscreen = true;
-      videoBox.innerHTML = "";
-      videoBox.appendChild(f);
-    });
+    youtubePlayer(videoBox, $("#videoPlay"), $("#videoThumb"), vid, "Pre-wedding film");
   } else {
     videoBox.classList.add("video--soon");
     videoBox.innerHTML =
@@ -296,6 +300,31 @@
      Live stream status
      ========================================================== */
   var pill = $("#livePill"), liveBtn = $("#liveBtn"), liveBtnText = $("#liveBtnText");
+  var liveId = youtubeId(W.liveStreamUrl);
+  if (liveId) {
+    $("#liveVideo").hidden = false;
+    youtubePlayer($("#liveVideo"), $("#livePlay"), $("#liveThumb"), liveId, "Live stream");
+
+    // "Open in YouTube App" only makes sense on phones.
+    var ua = navigator.userAgent;
+    var isAndroid = /Android/i.test(ua);
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var liveWeb = "https://www.youtube.com/watch?v=" + liveId;
+    var appBtn = $("#liveAppBtn");
+    if (isAndroid) {
+      appBtn.href = "intent://www.youtube.com/watch?v=" + liveId +
+        "#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=" +
+        encodeURIComponent(liveWeb) + ";end";
+      appBtn.hidden = false;
+    } else if (isIOS) {
+      appBtn.href = "youtube://www.youtube.com/watch?v=" + liveId;
+      appBtn.addEventListener("click", function () {
+        // If the app isn't installed the page stays visible, so fall back to the website.
+        setTimeout(function () { if (!document.hidden) location.href = liveWeb; }, 1500);
+      });
+      appBtn.hidden = false;
+    }
+  }
   function updateLive() {
     var now = Date.now(), windows = W.liveWindows || [], liveNow = null, next = null;
     windows.forEach(function (w) {
@@ -312,7 +341,7 @@
     if (W.liveStreamUrl) {
       liveBtn.href = W.liveStreamUrl;
       liveBtn.removeAttribute("aria-disabled");
-      liveBtnText.textContent = liveNow ? "Watch Live Now" : "Open Live Stream";
+      liveBtnText.textContent = "Open in Browser";
     } else {
       liveBtn.setAttribute("aria-disabled", "true");
       liveBtn.removeAttribute("href");

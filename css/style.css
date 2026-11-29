@@ -378,6 +378,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn--primary { background: linear-gradient(180deg, #8a1424, var(--maroon)); color: var(--gold-light); border-color: var(--gold-deep); box-shadow: 0 6px 16px -8px rgba(74,9,18,.8); }
 .btn--ghost { background: transparent; color: var(--maroon); border-color: var(--maroon); }
 .btn--gold { background: linear-gradient(180deg, #f7e08f, var(--gold) 55%, var(--gold-deep)); color: var(--maroon-deep); border-color: #f7e08f; box-shadow: 0 8px 22px -10px rgba(243,217,139,.7); }
+.btn--light { background: transparent; color: var(--gold-light); border-color: rgba(243,217,139,.7); }
 .btn[aria-disabled="true"] { opacity: .55; pointer-events: none; filter: saturate(.4); }
 
 /* ---------- Rituals carousel ---------- */
@@ -511,6 +512,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .live-schedule li { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: rgba(255,247,232,.06); border: 1px solid rgba(212,168,69,.25); }
 .live-schedule b { font-family: var(--f-display); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-light); }
 .live-schedule span { font-size: 17px; }
+.live-video { margin: 0 0 20px; }
+.live-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .live-card__note { margin: 14px 0 0; font-size: 14px; font-style: italic; opacity: .7; }
 
 /* ---------- Share ---------- */
