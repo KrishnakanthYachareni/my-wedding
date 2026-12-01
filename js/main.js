@@ -268,6 +268,9 @@
   }
   // Show the thumbnail now; swap in the YouTube player when it's tapped.
   function youtubePlayer(box, playBtn, thumb, id, title) {
+    // No thumbnail yet (e.g. video still processing): show the plain backdrop instead of a broken image.
+    thumb.onerror = function () { thumb.hidden = true; };
+    thumb.onload = function () { if (thumb.naturalWidth <= 120) thumb.hidden = true; }; // YouTube's grey placeholder
     thumb.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
     playBtn.addEventListener("click", function () {
       if (audio && !audio.paused) { audio.pause(); musicBtn.classList.remove("is-playing"); }

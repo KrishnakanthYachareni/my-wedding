@@ -5,7 +5,7 @@
 window.WEDDING = {
   // Pre-wedding film. Paste any YouTube link (watch / youtu.be / shorts) or just the video ID.
   // Leave "" to show a "Coming soon" card in its place.
-  youtube: "",
+  youtube: "https://youtu.be/I7VoJnRUnlM",
 
   // Live stream link (YouTube Live, Instagram Live, etc.). Leave "" until you have it —
   // the site shows "Link will be shared here" until then.
