@@ -513,6 +513,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .live-schedule b { font-family: var(--f-display); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-light); }
 .live-schedule span { font-size: 17px; }
 .live-video { margin: 0 0 20px; }
+.live-tabs { display: flex; justify-content: center; gap: 8px; margin: 0 0 14px; }
+.live-tabs button {
+  min-height: 36px; padding: 0 16px; border-radius: 999px;
+  font-family: var(--f-display); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--gold-light); background: transparent; border: 1.5px solid rgba(243,217,139,.45);
+}
+.live-tabs button[aria-pressed="true"] { color: var(--maroon-deep); background: var(--gold-light); border-color: var(--gold-light); }
 .live-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .live-card__note { margin: 14px 0 0; font-size: 14px; font-style: italic; opacity: .7; }
 

@@ -303,53 +303,89 @@
      Live stream status
      ========================================================== */
   var pill = $("#livePill"), liveBtn = $("#liveBtn"), liveBtnText = $("#liveBtnText");
-  var liveId = youtubeId(W.liveStreamUrl);
-  if (liveId) {
-    $("#liveVideo").hidden = false;
-    youtubePlayer($("#liveVideo"), $("#livePlay"), $("#liveThumb"), liveId, "Live stream");
+  var liveBox = $("#liveVideo"), liveTabs = $("#liveTabs"), appBtn = $("#liveAppBtn");
+  var windows = W.liveWindows || [];
+  var ua = navigator.userAgent;
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var liveWeb = "";
 
-    // "Open in YouTube App" only makes sense on phones.
-    var ua = navigator.userAgent;
-    var isAndroid = /Android/i.test(ua);
-    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    var liveWeb = "https://www.youtube.com/watch?v=" + liveId;
-    var appBtn = $("#liveAppBtn");
-    if (isAndroid) {
-      appBtn.href = "intent://www.youtube.com/watch?v=" + liveId +
-        "#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=" +
-        encodeURIComponent(liveWeb) + ";end";
-      appBtn.hidden = false;
-    } else if (isIOS) {
-      appBtn.href = "youtube://www.youtube.com/watch?v=" + liveId;
-      appBtn.addEventListener("click", function () {
-        // If the app isn't installed the page stays visible, so fall back to the website.
-        setTimeout(function () { if (!document.hidden) location.href = liveWeb; }, 1500);
-      });
-      appBtn.hidden = false;
-    }
-  }
-  function updateLive() {
-    var now = Date.now(), windows = W.liveWindows || [], liveNow = null, next = null;
+  function liveStatus() {
+    var now = Date.now(), liveNow = null, next = null;
     windows.forEach(function (w) {
       var a = new Date(w.from).getTime(), b = new Date(w.to).getTime();
       if (now >= a && now < b) liveNow = w;
       else if (now < a && (!next || a < new Date(next.from).getTime())) next = w;
     });
+    return { liveNow: liveNow, next: next };
+  }
+
+  // Show one event's stream: poster + player, browser button and (on phones) app button.
+  function showStream(w) {
+    var id = youtubeId(w && w.url);
+    $$("button", liveTabs).forEach(function (b) { b.setAttribute("aria-pressed", String(b.textContent === (w && w.name))); });
+    if (!id) {
+      liveBox.hidden = true; liveBox.innerHTML = "";
+      appBtn.hidden = true;
+      liveBtn.setAttribute("aria-disabled", "true");
+      liveBtn.removeAttribute("href");
+      liveBtnText.textContent = "Link will be shared here";
+      return;
+    }
+    liveBox.innerHTML =
+      '<button class="video__poster" aria-label="Play the ' + w.name.toLowerCase() + ' stream here">' +
+        '<img alt="">' +
+        '<span class="video__play"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>' +
+      '</button>';
+    liveBox.hidden = false;
+    youtubePlayer(liveBox, $(".video__poster", liveBox), $("img", liveBox), id, w.name + " live stream");
+
+    liveWeb = "https://www.youtube.com/watch?v=" + id;
+    liveBtn.href = liveWeb;
+    liveBtn.removeAttribute("aria-disabled");
+    liveBtnText.textContent = "Open in Browser";
+
+    // "Open in YouTube App" only makes sense on phones.
+    if (isAndroid) {
+      appBtn.href = "intent://www.youtube.com/watch?v=" + id +
+        "#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=" +
+        encodeURIComponent(liveWeb) + ";end";
+      appBtn.hidden = false;
+    } else if (isIOS) {
+      appBtn.href = "youtube://www.youtube.com/watch?v=" + id;
+      appBtn.hidden = false;
+    }
+  }
+  if (isIOS) {
+    appBtn.addEventListener("click", function () {
+      // If the app isn't installed the page stays visible, so fall back to the website.
+      var web = liveWeb;
+      setTimeout(function () { if (!document.hidden) location.href = web; }, 1500);
+    });
+  }
+
+  // Tabs to switch between events, once there's more than one stream link.
+  var streams = windows.filter(function (w) { return youtubeId(w.url); });
+  if (streams.length > 1) {
+    streams.forEach(function (w) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = w.name;
+      b.addEventListener("click", function () { showStream(w); });
+      liveTabs.appendChild(b);
+    });
+    liveTabs.hidden = false;
+  }
+  var st = liveStatus();
+  showStream(st.liveNow || st.next || windows[windows.length - 1]);
+
+  function updateLive() {
+    var st = liveStatus(), liveNow = st.liveNow, next = st.next;
     pill.classList.toggle("is-live", !!liveNow);
     if (liveNow) pill.textContent = "Live now · " + liveNow.name;
     else if (next && next === windows[0]) pill.textContent = "Upcoming";
     else if (next) pill.textContent = "Next · " + next.name;
     else pill.textContent = "Thank you for watching";
-
-    if (W.liveStreamUrl) {
-      liveBtn.href = W.liveStreamUrl;
-      liveBtn.removeAttribute("aria-disabled");
-      liveBtnText.textContent = "Open in Browser";
-    } else {
-      liveBtn.setAttribute("aria-disabled", "true");
-      liveBtn.removeAttribute("href");
-      liveBtnText.textContent = "Link will be shared here";
-    }
   }
   updateLive();
   setInterval(updateLive, 30000);

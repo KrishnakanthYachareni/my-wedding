@@ -7,9 +7,6 @@ window.WEDDING = {
   // Leave "" to show a "Coming soon" card in its place.
   youtube: "https://youtu.be/I7VoJnRUnlM",
 
-  // Live stream link (YouTube Live, Instagram Live, etc.). Leave "" until you have it —
-  // the site shows "Link will be shared here" until then.
-  liveStreamUrl: "https://www.youtube.com/live/l2ghtRYmdbQ",
 
   // Optional background music (e.g. "assets/music.mp3"). Leave "" for no music.
   musicUrl: "",
@@ -41,9 +38,13 @@ window.WEDDING = {
     },
   },
 
-  // When the "LIVE NOW" badge shows (IST).
+  // Live streams (IST). "LIVE NOW" shows between from/to, and the player picks the stream
+  // that's live, else the next one, else the last one. Leave url "" until you have the link —
+  // the site shows "Link will be shared here" until then.
   liveWindows: [
-    { name: "Wedding", from: "2026-12-02T18:00:00+05:30", to: "2026-12-03T08:00:00+05:30" },
-    { name: "Reception", from: "2026-12-06T17:00:00+05:30", to: "2026-12-06T23:00:00+05:30" },
+    { name: "Wedding", from: "2026-12-02T18:00:00+05:30", to: "2026-12-03T08:00:00+05:30",
+      url: "https://www.youtube.com/live/l2ghtRYmdbQ" },
+    { name: "Reception", from: "2026-12-06T17:00:00+05:30", to: "2026-12-06T23:00:00+05:30",
+      url: "https://www.youtube.com/live/6PRlXNIbZoc" },
   ],
 };

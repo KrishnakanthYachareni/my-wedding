@@ -20,7 +20,7 @@ Add `?nodoor` to the URL to skip the door animation while testing.
 ## Common updates (edit `js/config.js` only)
 
 - **Pre-wedding video**: set `youtube` to your video link. While it's empty, the section shows "Coming Soon".
-- **Live stream**: set `liveStreamUrl` when you have it. The button turns on automatically, and a "LIVE NOW" badge shows during the event windows.
+- **Live stream**: set each event's `url` in `liveWindows` when you have it. The player shows the stream that's live (else the next one), guests can switch between events, and a "LIVE NOW" badge shows during the event windows.
 - **Music**: put an mp3 in `assets/` and set `musicUrl: "assets/music.mp3"`. It starts when the doors open.
 - **siteUrl**: your GitHub Pages address. It's used in share messages and printed on the story cards.
 
